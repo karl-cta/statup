@@ -2,7 +2,7 @@
 
 All notable changes to Statup are listed here. Since 1.0, Statup follows semantic versioning: the first number changes when an installer has to act or loses something, the second for new features that change nothing for an existing install, the third for fixes.
 
-## Unreleased
+## 1.1.0, 2026-11-28
 
 - **Clear all** at the top of the notifications bell empties your list.
 - `ammonia` 4.2.5, after the security advisory of November 12 (RUSTSEC-2026-0533).
