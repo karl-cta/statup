@@ -654,7 +654,14 @@ pub async fn update(
     let offers_following = repeats(&state, &event).await?;
     let also_following = offers_following && input.also_following.is_some();
     let saved = if also_following {
-        SeriesService::update_with_following(&state.pool, id, changes, user.role).await
+        SeriesService::update_with_following(
+            &state.pool,
+            id,
+            changes,
+            user.role,
+            chrono::Utc::now(),
+        )
+        .await
     } else {
         EventService::update(&state.pool, id, changes, user.role).await
     };

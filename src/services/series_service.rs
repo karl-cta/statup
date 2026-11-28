@@ -66,6 +66,7 @@ impl SeriesService {
         id: i64,
         changes: UpdateEventInput,
         role: Role,
+        now: DateTime<Utc>,
     ) -> Result<(), AppError> {
         if changes.planned_end.is_none() {
             return Err(AppError::validation("validation.repeat_needs_duration"));
@@ -81,7 +82,7 @@ impl SeriesService {
         let Some(series) = SeriesRepository::find(pool, series_id).await? else {
             return Ok(());
         };
-        let Some((carried, following)) = carried_rule(&series, &session) else {
+        let Some((carried, following)) = carried_rule(&series, &session, now) else {
             return Err(AppError::validation("validation.repeat_needs_duration"));
         };
         SeriesRepository::carry_forward(pool, &session, &carried, &service_ids, following).await?;
@@ -90,12 +91,16 @@ impl SeriesService {
 }
 
 /// The rule and length a session's window sets for its series, and when
-/// the session after it begins.
-fn carried_rule(series: &MaintenanceSeries, session: &Event) -> Option<(NewSeries, DateTime<Utc>)> {
+/// the session after it begins, never before `now`.
+fn carried_rule(
+    series: &MaintenanceSeries,
+    session: &Event,
+    now: DateTime<Utc>,
+) -> Option<(NewSeries, DateTime<Utc>)> {
     let start = session.planned_start.or(session.started_at)?;
     let rhythm = series.recurrence.rhythm();
     let carried = NewSeries::from_window(rhythm, start, session.planned_end?)?;
-    let following = carried.recurrence.next_after(start.max(Utc::now()))?;
+    let following = carried.recurrence.next_after(start.max(now))?;
     Some((carried, following))
 }
 
@@ -425,7 +430,8 @@ mod tests {
             follows_event_id: None,
         };
 
-        SeriesService::update_with_following(&pool, ids[1], ahead, Role::Admin)
+        let now = first_start() + Duration::minutes(1);
+        SeriesService::update_with_following(&pool, ids[1], ahead, Role::Admin, now)
             .await
             .unwrap();
 
@@ -473,7 +479,8 @@ mod tests {
             follows_event_id: None,
         };
 
-        SeriesService::update_with_following(&pool, ids[0], changes, Role::Admin)
+        let now = first_start() + Duration::minutes(1);
+        SeriesService::update_with_following(&pool, ids[0], changes, Role::Admin, now)
             .await
             .unwrap();
 
@@ -512,8 +519,14 @@ mod tests {
             follows_event_id: None,
         };
 
-        let refused =
-            SeriesService::update_with_following(&pool, ids[0], changes, Role::Admin).await;
+        let refused = SeriesService::update_with_following(
+            &pool,
+            ids[0],
+            changes,
+            Role::Admin,
+            first_start(),
+        )
+        .await;
 
         assert!(matches!(refused, Err(AppError::Validation(_))));
     }
