@@ -243,9 +243,6 @@
         document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
             button.setAttribute("aria-pressed", String(dark));
         });
-        document.querySelectorAll("[data-theme-choice]").forEach((button) => {
-            button.setAttribute("aria-pressed", String((button.dataset.themeChoice === "dark") === dark));
-        });
     }
 
     function setTheme(dark) {
@@ -714,11 +711,6 @@
             setTheme(!root.classList.contains("dark"));
             return;
         }
-        const choice = target.closest("[data-theme-choice]");
-        if (choice) {
-            setTheme(choice.dataset.themeChoice === "dark");
-            return;
-        }
         // A dressed menu draws its list on the page body: a click in it
         // belongs to the panel of its select, which stays open.
         const inside = target.closest(".cs-list")?.csOwner ?? target;
@@ -778,9 +770,11 @@
     // Safari scrolls the page to its top when a menu of the sticky masthead
     // takes the focus, misled by the room kept above focused fields
     // (scroll-padding-top, WebKit bug 272799): a click focuses it in place.
+    // The compact menu covers the page, which cannot scroll under it: its
+    // rows keep the browser's own click, without a ring on a touch.
     document.addEventListener("mousedown", (event) => {
         const summary = event.target instanceof Element ? event.target.closest(".mast summary") : null;
-        if (!summary) return;
+        if (!summary || summary.closest(".mast-menu")) return;
         event.preventDefault();
         summary.focus({ preventScroll: true });
     });

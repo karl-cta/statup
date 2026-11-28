@@ -10,6 +10,7 @@ All notable changes to Statup are listed here. Since 1.0, Statup follows semanti
 - The Nix package builds again on a recent nixos-unstable, with the SQLite of nixpkgs.
 - In Safari on iPhone, the From and To dates of the events and Journal filters no longer run off the screen.
 - On a phone, a service opens its own page, with what its side panel shows on a computer: its state, its days, its detected outages and its latest events. It used to open the list of its events.
+- The menu of a phone is lighter: the language is one row that unfolds the list in place, the dark theme a switch, and the account a single row to your profile, with **Sign out** under it.
 
 ## 1.0.0, 2026-11-06
 
