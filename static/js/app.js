@@ -770,8 +770,8 @@
     // Safari scrolls the page to its top when a menu of the sticky masthead
     // takes the focus, misled by the room kept above focused fields
     // (scroll-padding-top, WebKit bug 272799): a click focuses it in place.
-    // The compact menu covers the page, which cannot scroll under it: its
-    // rows keep the browser's own click, without a ring on a touch.
+    // Safari leaves the rows of the compact menu unfocused on a touch, and
+    // the page keeps its place: a focus given here only drew a ring there.
     document.addEventListener("mousedown", (event) => {
         const summary = event.target instanceof Element ? event.target.closest(".mast summary") : null;
         if (!summary || summary.closest(".mast-menu")) return;

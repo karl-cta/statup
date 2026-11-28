@@ -7,7 +7,7 @@ All notable changes to Statup are listed here. Since 1.0, Statup follows semanti
 - **Clear all** at the top of the notifications bell empties your list.
 - `ammonia` 4.2.5, after the security advisory of November 12 (RUSTSEC-2026-0533).
 - `lettre` 0.11.24, after six security advisories of November 17 on sending email (RUSTSEC-2026-0560 to RUSTSEC-2026-0565).
-- `url` 2.5.9 and `cookie` 0.18.3, after the security advisories of November 20 and 23 (RUSTSEC-2026-0592, RUSTSEC-2026-0594): a monitored address made of nested `blob:` prefixes could stop the checks.
+- `url` 2.5.9 and `cookie` 0.18.3, after the security advisories of November 20 and 23 (RUSTSEC-2026-0592, RUSTSEC-2026-0594).
 - The Nix package builds again on a recent nixos-unstable, with the SQLite of nixpkgs.
 - In Safari on iPhone, the From and To dates of the events and Journal filters no longer run off the screen.
 - On a phone, a service opens its own page, with what its side panel shows on a computer: its state, its days, its detected outages and its latest events. It used to open the list of its events.
