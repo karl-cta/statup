@@ -332,6 +332,17 @@
         min-height: 62px;
     }
 
+    /* Safari on iOS draws a date field as a menu button wider than half a
+       phone and centres its value: the plain field keeps to its column. */
+    input[type="date"].input {
+        appearance: none;
+        min-width: 0;
+    }
+
+    input[type="date"].input::-webkit-date-and-time-value {
+        text-align: start;
+    }
+
     /* Custom select over a native one; the list is portaled to the body. */
     .cs-wrap {
         position: relative;
