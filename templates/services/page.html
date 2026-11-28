@@ -1,0 +1,38 @@
+{% extends "_layout.html" %}
+{% import "components/macros.html" as ui %}
+
+{% block title %}{{ panel.row.service.name }} | {{ crate::brand_name() }}{% endblock %}
+{% block section %}home{% endblock %}
+
+{% block htmx %}{% include "components/htmx.html" %}{% endblock %}
+
+{% block scripts %}
+<script src="{{ crate::asset("js/uptime-tooltip.js") }}" defer></script>
+<script src="{{ crate::asset("js/custom-select.js") }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+    <header class="page-head">
+        <div>
+            <a href="/" class="back-link">{% call ui::arrow_left() %}{% endcall %}{{ i18n.t("nav.dashboard") }}</a>
+            <h1 class="page-title page-title-svc">
+                <span class="svc-icon">{% call ui::service_icon(panel.row.service) %}{% endcall %}</span>
+                <span>{{ panel.row.service.name }}</span>
+            </h1>
+            {% if let Some(description) = panel.row.service.description %}
+            <p class="page-lede">{{ description }}</p>
+            {% endif %}
+        </div>
+        {% if panel.can_edit %}
+        <div class="page-actions">
+            <a href="/services/{{ panel.row.service.id }}/edit" class="btn btn-ghost">{{ i18n.t("services.edit") }}</a>
+        </div>
+        {% endif %}
+    </header>
+
+    <div class="card svc-panel svc-page">
+        {% include "services/_panel.html" %}
+    </div>
+</div>
+{% endblock %}

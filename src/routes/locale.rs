@@ -144,7 +144,7 @@ fn is_page(segments: &[&str]) -> bool {
         | ["admin", "notifications", "subscribers"]
         | ["subscribe", "confirm"]
         | ["setup", "page" | "services" | "done"] => true,
-        ["events", id]
+        ["events" | "services", id]
         | ["events" | "services", id, "edit"]
         | ["admin", "groups", id]
         | ["services", "folders", id] => is_id(id),
@@ -225,6 +225,7 @@ mod tests {
             "/events/12/edit",
             "/services",
             "/services/new",
+            "/services/2",
             "/services/2/edit",
             "/icons",
             "/subscribe",

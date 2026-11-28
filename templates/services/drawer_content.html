@@ -1,92 +1,15 @@
 {% import "components/macros.html" as ui %}
 <div class="drawer-body svc-panel">
-    {% if can_edit %}
-    <a href="/services/{{ row.service.id }}/edit" class="drawer-tool drawer-edit" title="{{ i18n.t("services.edit") }} {{ row.service.name }}" aria-label="{{ i18n.t("services.edit") }} {{ row.service.name }}">{% call ui::pencil_icon() %}{% endcall %}</a>
+    {% if panel.can_edit %}
+    <a href="/services/{{ panel.row.service.id }}/edit" class="drawer-tool drawer-edit" title="{{ i18n.t("services.edit") }} {{ panel.row.service.name }}" aria-label="{{ i18n.t("services.edit") }} {{ panel.row.service.name }}">{% call ui::pencil_icon() %}{% endcall %}</a>
     {% endif %}
     <h2 id="drawer-title" class="drawer-title drawer-title-svc">
-        <span class="svc-icon">{% call ui::service_icon(row.service) %}{% endcall %}</span>
-        <span>{{ row.service.name }}</span>
+        <span class="svc-icon">{% call ui::service_icon(panel.row.service) %}{% endcall %}</span>
+        <span>{{ panel.row.service.name }}</span>
     </h2>
-    {% if let Some(description) = row.service.description %}
+    {% if let Some(description) = panel.row.service.description %}
     <p class="drawer-lede">{{ description }}</p>
     {% endif %}
 
-    <dl class="event-facts">
-        <div class="fact">
-            <dt>{{ i18n.t("events.fact_state") }}</dt>
-            <dd class="fact-state" data-tone="{{ row.service.status.tone().as_str() }}">
-                <span class="dot" aria-hidden="true"></span><strong>{{ i18n.t(row.service.status.i18n_key()) }}</strong>{% if detected %}&nbsp;<span aria-hidden="true">·</span> {{ i18n.t("services.panel_detected") }}{% endif %}
-            </dd>
-        </div>
-    </dl>
-
-    <section class="drawer-section" aria-labelledby="svc-days-title">
-        <h3 id="svc-days-title" class="label">{{ row.strip.legend }}</h3>
-        <p class="sr-only">{{ row.strip.label }}</p>
-        {# A day an outage coloured is a button: it shows that day's
-           outages below. #}
-        <div class="svc-bars drawer-bars">
-            {% for day in row.strip.days %}{% if let (Some(outage_day), false) = (day.outage_day, outages.is_empty()) %}<button type="button" class="{{ day.class() }}" data-day-date="{{ day.date }}" data-day-status="{{ day.status }}" data-outage-toggle="{{ outage_day }}" aria-controls="svc-outages" aria-pressed="{{ self.is_selected(day) }}" aria-label="{{ day.date }}, {{ day.status }}"></button>{% else %}<span class="{{ day.class() }}" data-day-date="{{ day.date }}" data-day-status="{{ day.status }}" aria-hidden="true"></span>{% endif %}{% endfor %}
-        </div>
-    </section>
-
-    {% if !outages.is_empty() %}
-    <section id="svc-outages" class="drawer-section" aria-labelledby="svc-outages-title"{% if !self.shows_outages() %} hidden{% endif %}>
-        <h3 id="svc-outages-title" class="label">{{ i18n.t("services.panel_outages") }}</h3>
-        <ul class="outage-list">
-            {% for outage in outages %}
-            <li class="outage" data-outage-days="{{ outage.days|join(" ") }}"{% if !outage.shown %} hidden{% endif %}>
-                <div class="outage-head">
-                    <p class="outage-when">{{ outage.when }}</p>
-                    <p class="outage-length">{{ outage.length }}</p>
-                </div>
-                {% if outage.reason.is_some() || outage.journal.is_some() %}
-                <p class="outage-meta">{% if let Some(reason) = outage.reason %}{{ reason }}{% if outage.journal.is_some() %}&nbsp;<span aria-hidden="true">·</span> {% endif %}{% endif %}{% if let Some(link) = outage.journal %}<a class="link" href="{{ link }}">{{ i18n.t("journal.title") }}</a>{% endif %}</p>
-                {% endif %}
-                {% if outage.erasable %}
-                <form class="outage-erase" method="post" action="/services/{{ row.service.id }}/outages/{{ outage.id }}/erase" hx-post="/services/{{ row.service.id }}/outages/{{ outage.id }}/erase" hx-target="#drawer-content" hx-swap="innerHTML" data-confirm>
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                    <button type="button" class="btn btn-ghost" data-confirm-open>{{ i18n.t("services.outage_erase") }}</button>
-                    <div class="confirm" role="group" aria-label="{{ i18n.t("services.outage_erase") }}" aria-describedby="erase-q-{{ outage.id }}" data-confirm-box hidden>
-                        <span id="erase-q-{{ outage.id }}" class="confirm-text">{{ i18n.t("services.outage_erase_question") }}</span>
-                        {% if outage.fallen_with > 0 %}
-                        <label class="check-row confirm-desc"><input type="checkbox" name="together" value="on" class="checkbox" checked><span>{{ i18n.plural("services.outage_erase_together", *outage.fallen_with) }}</span></label>
-                        {% endif %}
-                        <button type="button" class="confirm-cancel" data-confirm-cancel>{{ i18n.t("common.cancel") }}</button>
-                        <button type="submit" class="confirm-go" data-danger>{{ i18n.t("services.outage_erase_go") }}</button>
-                    </div>
-                </form>
-                {% endif %}
-            </li>
-            {% endfor %}
-        </ul>
-    </section>
-    {% endif %}
-
-    <section class="drawer-section" aria-labelledby="svc-events-title">
-        <h3 id="svc-events-title" class="label">{{ i18n.t("services.panel_events") }}</h3>
-        {% if events.is_empty() %}
-        <p class="drawer-note">{{ i18n.t("services.panel_no_events") }}</p>
-        {% else %}
-        <ul class="log-list">
-            {% for event in events %}
-            <li>
-                <a class="log-row{% if event.is_current() %} log-row-open{% else %} log-row-closed{% endif %}" href="/events/{{ event.id }}" data-drawer="/events/{{ event.id }}/drawer?service={{ row.service.id }}">
-                    <span class="log-time">{{ self.event_day(event) }}</span>
-                    <span class="log-body">
-                        <span class="log-head">
-                            {% call ui::kind_chip(event.chip_label(i18n), event.tone().as_str()) %}{% endcall %}
-                            <span class="log-title">{{ event.title }}</span>
-                        </span>
-                    </span>
-                    {% if let Some(word) = event.row_state(i18n) %}
-                    <span class="state state-word" data-tone="{{ event.tone().as_str() }}">{{ word }}</span>
-                    {% endif %}
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
-        <a class="hero-link" href="/events?service_id={{ row.service.id }}">{{ i18n.t("services.panel_all_events") }}{% call ui::arrow_right() %}{% endcall %}</a>
-        {% endif %}
-    </section>
+    {% include "services/_panel.html" %}
 </div>

@@ -384,14 +384,16 @@ async fn assert_restricted_event_status(email: Option<&str>, expected: u16) {
     }
 }
 
-/// The side panel of the restricted service, read as `email`.
+/// The page and the side panel of the restricted service, read as `email`.
 async fn assert_restricted_service_panel_status(email: Option<&str>, expected: u16) {
     let fixture = Fixture::new().await;
     if let Some(email) = email {
         fixture.app.login(email, PASSWORD).await;
     }
-    let panel = format!("/services/{}/drawer", fixture.restricted_service);
-    assert_eq!(fixture.app.get(&panel).await.0.as_u16(), expected);
+    let page = format!("/services/{}", fixture.restricted_service);
+    for path in [page.clone(), format!("{page}/drawer")] {
+        assert_eq!(fixture.app.get(&path).await.0.as_u16(), expected, "{path}");
+    }
 }
 
 #[tokio::test]
@@ -462,14 +464,31 @@ async fn a_mixed_event_names_only_the_services_the_visitor_sees() {
 #[tokio::test]
 async fn an_open_service_panel_lists_a_mixed_event_without_the_hidden_service() {
     let fixture = Fixture::new().await;
-    let panel = format!("/services/{}/drawer", fixture.open_service);
-    let (status, body) = fixture.status_for(&panel, None).await;
+    let page = format!("/services/{}", fixture.open_service);
+    for path in [page.clone(), format!("{page}/drawer")] {
+        let (status, body) = fixture.status_for(&path, None).await;
+        assert_eq!(status, 200, "{path}");
+        assert!(body.contains(MIXED_INCIDENT), "{path}");
+        assert!(
+            !body.contains(RESTRICTED),
+            "{path} named the hidden service"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_service_on_the_dashboard_links_to_its_own_page() {
+    let fixture = Fixture::new().await;
+    let page = format!("/services/{}", fixture.open_service);
+    let (_, home) = fixture.status_for("/", None).await;
+    assert!(home.contains(&format!(r#"href="{page}" data-drawer="{page}/drawer""#)));
+    let (status, body) = fixture.status_for(&page, None).await;
     assert_eq!(status, 200);
-    assert!(body.contains(MIXED_INCIDENT));
-    assert!(
-        !body.contains(RESTRICTED),
-        "the panel named the hidden service"
-    );
+    assert!(body.contains(&format!("<title>{OPEN} | ")));
+    assert!(body.contains(&format!(
+        r#"href="/events?service_id={}""#,
+        fixture.open_service
+    )));
 }
 
 #[tokio::test]
@@ -541,6 +560,7 @@ impl Fixture {
                 false,
             ),
             (format!("/events/{}", self.announcement), false),
+            (format!("/services/{}", self.open_service), false),
             (format!("/services/{}/drawer", self.open_service), false),
             ("/feed".to_string(), false),
             ("/subscribe".to_string(), false),
@@ -600,7 +620,10 @@ impl Fixture {
     /// The page and the panel of every hidden event, and the panel of the
     /// restricted service, all answering `expected`.
     async fn assert_hidden_routes_answer(&self, expected: u16) {
-        let mut routes = vec![format!("/services/{}/drawer", self.restricted_service)];
+        let mut routes = vec![
+            format!("/services/{}", self.restricted_service),
+            format!("/services/{}/drawer", self.restricted_service),
+        ];
         for id in self.hidden_events() {
             routes.push(format!("/events/{id}"));
             routes.push(format!("/events/{id}/drawer"));
@@ -686,8 +709,10 @@ async fn the_sweep_finds_no_trace_of_hidden_services_for_a_visitor() {
     forbidden.push(format!("service-{MEMBERS_SLUG}"));
     forbid(&pages, &forbidden);
     fixture.assert_hidden_routes_answer(404).await;
-    let members_panel = format!("/services/{}/drawer", fixture.members_service);
-    assert_eq!(fixture.app.get(&members_panel).await.0.as_u16(), 404);
+    let members_page = format!("/services/{}", fixture.members_service);
+    for path in [members_page.clone(), format!("{members_page}/drawer")] {
+        assert_eq!(fixture.app.get(&path).await.0.as_u16(), 404, "{path}");
+    }
 }
 
 #[tokio::test]

@@ -1,5 +1,5 @@
-//! A service's side panel lists its detected outages, cut to what each
-//! viewer may read.
+//! A service's side panel and its page list its detected outages, cut to
+//! what each viewer may read.
 
 mod common;
 
@@ -233,6 +233,27 @@ async fn an_editor_erases_one_outage_or_those_that_fell_with_it() {
     let subjects: Vec<&str> = lines.iter().map(|(s, _)| s.as_str()).collect();
     assert_eq!(subjects, ["Mail", "Wiki", "VPN"]);
     assert!(lines[2].1.ends_with(" · Wiki"), "{}", lines[2].1);
+}
+
+#[tokio::test]
+async fn on_its_page_an_editor_erases_by_a_plain_form_and_lands_back_there() {
+    let app = TestApp::spawn().await;
+    let mail = service_with_an_outage(&app, "Mail", checks_found("unreachable")).await;
+    let outage = outage_id(&app, mail).await;
+    signed_in(&app, Role::Publisher).await;
+    let page = format!("/services/{mail}");
+    let erase = format!("{page}/outages/{outage}/erase");
+
+    let (_, body) = app.get(&page).await;
+    assert!(body.contains(&format!(r#"action="{erase}" data-confirm>"#)));
+    assert!(body.contains(r#"aria-controls="svc-page-outages""#));
+    assert!(body.contains(&format!(r#"<a href="{page}/edit" class="btn btn-ghost">"#)));
+    let csrf = app.csrf_from(&page).await;
+    let (status, _, location) = app.post_form(&erase, &csrf, &[]).await;
+
+    assert!(status.is_redirection(), "{status}");
+    assert_eq!(location.as_deref(), Some(page.as_str()));
+    assert_eq!(outages_of(&app, mail).await, 0);
 }
 
 #[tokio::test]

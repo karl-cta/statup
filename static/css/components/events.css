@@ -737,7 +737,8 @@
         border-top: 1px solid var(--hairline);
     }
 
-    .drawer-title-svc {
+    .drawer-title-svc,
+    .page-title-svc {
         display: flex;
         align-items: center;
         gap: 10px;
@@ -748,6 +749,25 @@
     .drawer-title-svc .svc-icon img {
         width: 22px;
         height: 22px;
+    }
+
+    .page-title-svc .svc-icon,
+    .page-title-svc .svc-icon svg,
+    .page-title-svc .svc-icon img {
+        width: 26px;
+        height: 26px;
+    }
+
+    /* A service's own page: the body of its side panel, on a card whose
+       top edge already rules the facts off from the title. */
+    .svc-page {
+        padding: 20px 28px 28px;
+    }
+
+    .svc-page > .event-facts {
+        max-width: none;
+        margin-top: 0;
+        border-top: 0;
     }
 
     .drawer-lede {
@@ -859,6 +879,10 @@
 
         .drawer-body {
             padding: 4px 16px 28px;
+        }
+
+        .svc-page {
+            padding: 16px 16px 24px;
         }
     }
 

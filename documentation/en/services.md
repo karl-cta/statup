@@ -5,7 +5,7 @@ description: "The tools people rely on, who sees them, their folders, their stat
 
 A service is a tool people rely on every day: mail, the VPN, the intranet, the phones, a website. Each one shows a state on the page, and the events that name it.
 
-Editors and administrators manage services from the **Services** page. Readers and visitors see them on the dashboard, where a service opens in a side panel with its state, its last 30 days and its latest events.
+Editors and administrators manage services from the **Services** page. Readers and visitors see them on the dashboard, where a service opens in a side panel, its page on a phone, with its state, its last 30 days and its latest events.
 
 ## Create a service
 
@@ -112,7 +112,7 @@ In the same mode, **Show disrupted services first** lists every service that is 
 
 ## Availability history
 
-Each service has one bar per day, in the instance's time zone, ending today. The dashboard and the Services page show 90 days where there is room and the last 30 on a narrow screen; the side panel always shows 30.
+Each service has one bar per day, in the instance's time zone, ending today. The dashboard and the Services page show 90 days where there is room and the last 30 on a narrow screen; the side panel and a service's page always show 30.
 
 | Bar | When |
 |---|---|
@@ -138,7 +138,7 @@ A service that events name is kept, so their history stays whole. To stop showin
 
 | | Reader | Editor | Administrator |
 |---|---|---|---|
-| See the states and the history, open a service's side panel | Yes | Yes | Yes |
+| See the states and the history, open a service's side panel or page | Yes | Yes | Yes |
 | Create, edit, set a state, change the order, delete, manage icons | | Yes | Yes |
 | Choose who sees a service, manage folders | | Yes | Yes |
 | Read why a detected outage happened | Yes | Yes | Yes |

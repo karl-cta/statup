@@ -26,7 +26,7 @@ An outage found by [monitoring](monitoring.md) and not yet declared reads "Detec
 
 ### Services
 
-Each service with its state and its availability day by day, under the title of its [folder](services.md#folders); the services in no folder come first. A service opens in a side panel: its state, its last 30 days, its three latest events. See [Services](services.md).
+Each service with its state and its availability day by day, under the title of its [folder](services.md#folders); the services in no folder come first. A service opens in a side panel; on a phone, it opens its page. Both show its state, its last 30 days, its three latest events. See [Services](services.md).
 
 ### Recent activity
 

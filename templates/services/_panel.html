@@ -1,0 +1,81 @@
+{% import "components/macros.html" as ui %}
+{# The body of a service's side panel and of its own page, after its
+   name and description. #}
+<dl class="event-facts">
+    <div class="fact">
+        <dt>{{ i18n.t("events.fact_state") }}</dt>
+        <dd class="fact-state" data-tone="{{ panel.row.service.status.tone().as_str() }}">
+            <span class="dot" aria-hidden="true"></span><strong>{{ i18n.t(panel.row.service.status.i18n_key()) }}</strong>{% if panel.detected %}&nbsp;<span aria-hidden="true">·</span> {{ i18n.t("services.panel_detected") }}{% endif %}
+        </dd>
+    </div>
+</dl>
+
+<section class="drawer-section" aria-labelledby="{{ panel.anchor() }}-days-title">
+    <h3 id="{{ panel.anchor() }}-days-title" class="label">{{ panel.row.strip.legend }}</h3>
+    <p class="sr-only">{{ panel.row.strip.label }}</p>
+    {# A day an outage coloured is a button: it shows that day's
+       outages below. #}
+    <div class="svc-bars drawer-bars">
+        {% for day in panel.row.strip.days %}{% if let (Some(outage_day), false) = (day.outage_day, panel.outages.is_empty()) %}<button type="button" class="{{ day.class() }}" data-day-date="{{ day.date }}" data-day-status="{{ day.status }}" data-outage-toggle="{{ outage_day }}" aria-controls="{{ panel.anchor() }}-outages" aria-pressed="{{ panel.is_selected(day) }}" aria-label="{{ day.date }}, {{ day.status }}"></button>{% else %}<span class="{{ day.class() }}" data-day-date="{{ day.date }}" data-day-status="{{ day.status }}" aria-hidden="true"></span>{% endif %}{% endfor %}
+    </div>
+</section>
+
+{% if !panel.outages.is_empty() %}
+<section id="{{ panel.anchor() }}-outages" class="drawer-section" aria-labelledby="{{ panel.anchor() }}-outages-title"{% if !panel.shows_outages() %} hidden{% endif %}>
+    <h3 id="{{ panel.anchor() }}-outages-title" class="label">{{ i18n.t("services.panel_outages") }}</h3>
+    <ul class="outage-list">
+        {% for outage in panel.outages %}
+        <li class="outage" data-outage-days="{{ outage.days|join(" ") }}"{% if !outage.shown %} hidden{% endif %}>
+            <div class="outage-head">
+                <p class="outage-when">{{ outage.when }}</p>
+                <p class="outage-length">{{ outage.length }}</p>
+            </div>
+            {% if outage.reason.is_some() || outage.journal.is_some() %}
+            <p class="outage-meta">{% if let Some(reason) = outage.reason %}{{ reason }}{% if outage.journal.is_some() %}&nbsp;<span aria-hidden="true">·</span> {% endif %}{% endif %}{% if let Some(link) = outage.journal %}<a class="link" href="{{ link }}">{{ i18n.t("journal.title") }}</a>{% endif %}</p>
+            {% endif %}
+            {% if outage.erasable %}
+            <form class="outage-erase" method="post" action="/services/{{ panel.row.service.id }}/outages/{{ outage.id }}/erase" {% if !panel.in_page %}hx-post="/services/{{ panel.row.service.id }}/outages/{{ outage.id }}/erase" hx-target="#drawer-content" hx-swap="innerHTML" {% endif %}data-confirm>
+                <input type="hidden" name="csrf_token" value="{{ panel.csrf_token }}">
+                <button type="button" class="btn btn-ghost" data-confirm-open>{{ i18n.t("services.outage_erase") }}</button>
+                <div class="confirm" role="group" aria-label="{{ i18n.t("services.outage_erase") }}" aria-describedby="{{ panel.anchor() }}-erase-{{ outage.id }}" data-confirm-box hidden>
+                    <span id="{{ panel.anchor() }}-erase-{{ outage.id }}" class="confirm-text">{{ i18n.t("services.outage_erase_question") }}</span>
+                    {% if outage.fallen_with > 0 %}
+                    <label class="check-row confirm-desc"><input type="checkbox" name="together" value="on" class="checkbox" checked><span>{{ i18n.plural("services.outage_erase_together", *outage.fallen_with) }}</span></label>
+                    {% endif %}
+                    <button type="button" class="confirm-cancel" data-confirm-cancel>{{ i18n.t("common.cancel") }}</button>
+                    <button type="submit" class="confirm-go" data-danger>{{ i18n.t("services.outage_erase_go") }}</button>
+                </div>
+            </form>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<section class="drawer-section" aria-labelledby="{{ panel.anchor() }}-events-title">
+    <h3 id="{{ panel.anchor() }}-events-title" class="label">{{ i18n.t("services.panel_events") }}</h3>
+    {% if panel.events.is_empty() %}
+    <p class="drawer-note">{{ i18n.t("services.panel_no_events") }}</p>
+    {% else %}
+    <ul class="log-list">
+        {% for event in panel.events %}
+        <li>
+            <a class="log-row{% if event.is_current() %} log-row-open{% else %} log-row-closed{% endif %}" href="/events/{{ event.id }}" data-drawer="/events/{{ event.id }}/drawer?service={{ panel.row.service.id }}">
+                <span class="log-time">{{ self.event_day(event) }}</span>
+                <span class="log-body">
+                    <span class="log-head">
+                        {% call ui::kind_chip(event.chip_label(i18n), event.tone().as_str()) %}{% endcall %}
+                        <span class="log-title">{{ event.title }}</span>
+                    </span>
+                </span>
+                {% if let Some(word) = event.row_state(i18n) %}
+                <span class="state state-word" data-tone="{{ event.tone().as_str() }}">{{ word }}</span>
+                {% endif %}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    <a class="hero-link" href="/events?service_id={{ panel.row.service.id }}">{{ i18n.t("services.panel_all_events") }}{% call ui::arrow_right() %}{% endcall %}</a>
+    {% endif %}
+</section>

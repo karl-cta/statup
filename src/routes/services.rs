@@ -1,4 +1,5 @@
-//! Service pages: the list with its status control, the form, deletion.
+//! Service pages: the list with its status control, the form, deletion,
+//! and each service's own page beside its side panel.
 
 use std::collections::HashMap;
 
@@ -902,9 +903,9 @@ pub struct PanelQuery {
 /// How many of its events a service's side panel lists.
 const PANEL_EVENTS: i64 = 3;
 
-#[derive(Template)]
-#[template(path = "services/drawer_content.html")]
-struct ServiceDrawerTemplate {
+/// What a service's side panel and its own page both show: what it is,
+/// how it fared this month, its last events.
+struct ServicePanel {
     row: ServiceRow,
     events: Vec<EventSummary>,
     /// The checks found the service down and no open event explains it.
@@ -914,10 +915,12 @@ struct ServiceDrawerTemplate {
     day: Option<NaiveDate>,
     can_edit: bool,
     csrf_token: String,
-    i18n: I18n,
+    /// The page erases an outage by a plain form and keeps its own ids,
+    /// since an event's panel can lead back to the same service over it.
+    in_page: bool,
 }
 
-impl ServiceDrawerTemplate {
+impl ServicePanel {
     fn is_selected(&self, day: &DayCell) -> bool {
         day.outage_day.is_some() && day.outage_day == self.day
     }
@@ -926,9 +929,39 @@ impl ServiceDrawerTemplate {
         self.outages.iter().any(|outage| outage.shown)
     }
 
+    fn anchor(&self) -> &'static str {
+        if self.in_page { "svc-page" } else { "svc" }
+    }
+}
+
+fn event_day(event: &EventSummary, i18n: &I18n) -> String {
+    i18n.format_date_short(&crate::clock::local_date(&event.created_at))
+}
+
+#[derive(Template)]
+#[template(path = "services/drawer_content.html")]
+struct ServiceDrawerTemplate {
+    panel: ServicePanel,
+    i18n: I18n,
+}
+
+impl ServiceDrawerTemplate {
     fn event_day(&self, event: &EventSummary) -> String {
-        self.i18n
-            .format_date_short(&crate::clock::local_date(&event.created_at))
+        event_day(event, &self.i18n)
+    }
+}
+
+#[derive(Template)]
+#[template(path = "services/page.html")]
+struct ServicePageTemplate {
+    frame: Frame,
+    panel: ServicePanel,
+    i18n: I18n,
+}
+
+impl ServicePageTemplate {
+    fn event_day(&self, event: &EventSummary) -> String {
+        event_day(event, &self.i18n)
     }
 }
 
@@ -953,6 +986,30 @@ pub async fn drawer_content(
     service_panel(&state, &viewer, id, day, csrf_token.0, i18n).await
 }
 
+/// The same as the side panel, on a page of its own: a phone opens no
+/// panel, and a service opened in a new tab lands here.
+pub async fn page(
+    viewer: Viewer,
+    State(state): State<AppState>,
+    Path(id): Path<i64>,
+    csrf_token: CsrfToken,
+    headers: HeaderMap,
+    Locale(i18n): Locale,
+) -> Result<Response, AppError> {
+    if let Some(redirect) = members_only(&state, viewer.user.as_ref(), &headers) {
+        return Ok(redirect);
+    }
+    if !viewer.scope.sees_service(id) {
+        return Err(AppError::NotFound);
+    }
+    let panel = load_panel(&state, &viewer, id, None, csrf_token.0.clone(), &i18n, true).await?;
+    render(&ServicePageTemplate {
+        frame: Frame::load(&state.pool, viewer.user.as_ref(), csrf_token.0, &i18n).await?,
+        panel,
+        i18n,
+    })
+}
+
 /// The side panel of a service, opened on `day` when one was clicked.
 pub(super) async fn service_panel(
     state: &AppState,
@@ -962,6 +1019,19 @@ pub(super) async fn service_panel(
     csrf_token: String,
     i18n: I18n,
 ) -> Result<Response, AppError> {
+    let panel = load_panel(state, viewer, id, day, csrf_token, &i18n, false).await?;
+    render(&ServiceDrawerTemplate { panel, i18n })
+}
+
+async fn load_panel(
+    state: &AppState,
+    viewer: &Viewer,
+    id: i64,
+    day: Option<NaiveDate>,
+    csrf_token: String,
+    i18n: &I18n,
+    in_page: bool,
+) -> Result<ServicePanel, AppError> {
     let service = ServiceRepository::find_by_id(&state.pool, id)
         .await?
         .ok_or(AppError::NotFound)?;
@@ -975,9 +1045,9 @@ pub(super) async fn service_panel(
         && !EventRepository::state_drivers(&state.pool, Some(id))
             .await?
             .contains_key(&id);
-    let outages = panel_outages(&state.pool, id, &service.name, viewer, day, &i18n).await?;
-    let row = service_history(&state.pool, service, &i18n).await?;
-    render(&ServiceDrawerTemplate {
+    let outages = panel_outages(&state.pool, id, &service.name, viewer, day, i18n).await?;
+    let row = service_history(&state.pool, service, i18n).await?;
+    Ok(ServicePanel {
         row,
         events,
         detected,
@@ -985,7 +1055,7 @@ pub(super) async fn service_panel(
         day,
         can_edit: viewer.user.as_ref().is_some_and(|u| u.role.can_publish()),
         csrf_token,
-        i18n,
+        in_page,
     })
 }
 

@@ -26,7 +26,7 @@ Une panne trouvée par la [surveillance](monitoring.md) et pas encore déclarée
 
 ### Services
 
-Chaque service avec son état et sa disponibilité jour par jour, sous le titre de son [dossier](services.md#folders) ; les services hors dossier viennent en premier. Un service s'ouvre dans un panneau latéral : son état, ses 30 derniers jours, ses trois derniers événements. Voir [Services](services.md).
+Chaque service avec son état et sa disponibilité jour par jour, sous le titre de son [dossier](services.md#folders) ; les services hors dossier viennent en premier. Un service s'ouvre dans un panneau latéral ; sur un téléphone, il ouvre sa page. Les deux montrent son état, ses 30 derniers jours, ses trois derniers événements. Voir [Services](services.md).
 
 ### Activité récente
 

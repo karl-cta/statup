@@ -23,7 +23,7 @@
     <ul class="log-list">
         {% for row in section.rows %}
         <li class="svc" id="{{ row.service.anchor() }}">
-            <a class="svc-link" href="/events?service_id={{ row.service.id }}" data-drawer="/services/{{ row.service.id }}/drawer">
+            <a class="svc-link" href="/services/{{ row.service.id }}" data-drawer="/services/{{ row.service.id }}/drawer">
                 <div class="svc-top">
                     <div class="svc-ident">
                         <span class="svc-icon">{% call ui::service_icon(row.service) %}{% endcall %}</span>

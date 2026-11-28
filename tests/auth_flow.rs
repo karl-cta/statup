@@ -638,7 +638,7 @@ async fn background_requests_leave_a_members_only_page() {
     let app = TestApp::spawn().await;
     seed_admin(&app).await;
 
-    for path in ["/", "/events", "/events/1/drawer"] {
+    for path in ["/", "/events", "/events/1/drawer", "/services/1"] {
         let resp = app
             .client
             .get(app.url(path))

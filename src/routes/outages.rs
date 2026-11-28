@@ -225,7 +225,7 @@ pub async fn erase(
         record_erased(&state.pool, user, &erased).await;
     }
     if !is_htmx(&headers) {
-        return Ok(Redirect::to("/").into_response());
+        return Ok(Redirect::to(&format!("/services/{id}")).into_response());
     }
     let mut response = service_panel(&state, &viewer, id, None, csrf_token.0, i18n).await?;
     response

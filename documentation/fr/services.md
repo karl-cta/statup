@@ -5,7 +5,7 @@ description: "Les outils dont on dépend, qui les voit, leurs dossiers, leur ét
 
 Un service est un outil dont on dépend au quotidien : la messagerie, le VPN, l'intranet, la téléphonie, un site web. Chacun affiche sur la page son état et les événements qui le citent.
 
-Les éditeurs et les administrateurs gèrent les services depuis la page **Services**. Les lecteurs et les visiteurs les voient sur le tableau de bord, où un service s'ouvre dans un panneau latéral avec son état, ses 30 derniers jours et ses derniers événements.
+Les éditeurs et les administrateurs gèrent les services depuis la page **Services**. Les lecteurs et les visiteurs les voient sur le tableau de bord, où un service s'ouvre dans un panneau latéral, sa page sur un téléphone, avec son état, ses 30 derniers jours et ses derniers événements.
 
 ## Créer un service
 
@@ -112,7 +112,7 @@ Dans ce même mode, **Afficher d'abord les services perturbés** place chaque se
 
 ## Historique de disponibilité
 
-Chaque service a une barre par jour, dans le fuseau horaire de l'instance, jusqu'à aujourd'hui. Le tableau de bord et la page Services montrent 90 jours quand la place le permet, et les 30 derniers sur un écran étroit ; le panneau latéral en montre toujours 30.
+Chaque service a une barre par jour, dans le fuseau horaire de l'instance, jusqu'à aujourd'hui. Le tableau de bord et la page Services montrent 90 jours quand la place le permet, et les 30 derniers sur un écran étroit ; le panneau latéral et la page d'un service en montrent toujours 30.
 
 | Barre | Quand |
 |---|---|
@@ -138,7 +138,7 @@ Un service cité par des événements est conservé, pour que leur historique re
 
 | | Lecteur | Éditeur | Administrateur |
 |---|---|---|---|
-| Voir les états et l'historique, ouvrir le panneau latéral d'un service | Oui | Oui | Oui |
+| Voir les états et l'historique, ouvrir le panneau latéral ou la page d'un service | Oui | Oui | Oui |
 | Créer, modifier, régler un état, changer l'ordre, supprimer, gérer les icônes | | Oui | Oui |
 | Choisir qui voit un service, gérer les dossiers | | Oui | Oui |
 | Lire pourquoi une panne a été détectée | Oui | Oui | Oui |

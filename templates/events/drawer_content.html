@@ -1,7 +1,7 @@
 {% import "components/macros.html" as ui %}
 <div class="drawer-body">
     {% if let Some((service_id, service_name)) = back_to %}
-    <a class="back-link" href="/events?service_id={{ service_id }}" data-drawer="/services/{{ service_id }}/drawer" aria-label="{{ self.back_label(service_name) }}">{% call ui::arrow_left() %}{% endcall %}{{ service_name }}</a>
+    <a class="back-link" href="/services/{{ service_id }}" data-drawer="/services/{{ service_id }}/drawer" aria-label="{{ self.back_label(service_name) }}">{% call ui::arrow_left() %}{% endcall %}{{ service_name }}</a>
     {% endif %}
     <h2 id="drawer-title" class="drawer-title">{{ view.event.title }}</h2>
     {% let facts_csrf = csrf_token.as_str() %}
